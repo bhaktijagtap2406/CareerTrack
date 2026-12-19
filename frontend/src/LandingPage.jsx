@@ -1,5 +1,5 @@
 
-function LandingPage({ onGetStarted }) {
+function LandingPage({ onGetStarted, isAuthenticated = false }) {
   return (
     <div className="landing-page">
       <nav className="landing-nav">
@@ -15,8 +15,8 @@ function LandingPage({ onGetStarted }) {
         </div>
 
         <button className="landing-nav-button" onClick={onGetStarted}>
-          Sign in
-        </button>
+  {isAuthenticated ? "Go to Dashboard" : "Sign in"}
+</button>
       </nav>
 
       <main>
@@ -39,11 +39,11 @@ function LandingPage({ onGetStarted }) {
 
             <div className="hero-actions">
               <button
-                className="hero-primary-button"
-                onClick={onGetStarted}
-              >
-                Start Tracking <span>→</span>
-              </button>
+  className="hero-primary-button"
+  onClick={onGetStarted}
+>
+  {isAuthenticated ? "Go to Dashboard" : "Start Tracking"} <span>→</span>
+</button>
 
               <a href="#features" className="hero-secondary-button">
                 Explore Features ↓
@@ -211,8 +211,10 @@ function LandingPage({ onGetStarted }) {
           <h2>Make every application count.</h2>
           <p>Start organizing your career journey with CareerTrack.</p>
           <button onClick={onGetStarted}>
-            Get Started — It's Free →
-          </button>
+  {isAuthenticated
+    ? "Return to Dashboard →"
+    : "Get Started — It's Free →"}
+</button>
         </section>
       </main>
 

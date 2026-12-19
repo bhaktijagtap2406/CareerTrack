@@ -554,7 +554,16 @@ function App() {
         </div>
 
         <p className="nav-heading">WORKSPACE</p>
-
+        <button
+  className={`nav-item ${activePage === "Home" ? "active" : ""}`}
+  onClick={() => {
+    setActivePage("Home");
+    setShowForm(false);
+    setSidebarOpen(false);
+  }}
+>
+  ⌂ &nbsp; Home
+</button>
         <button
           className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
           onClick={() => {
@@ -650,7 +659,15 @@ function App() {
         </header>
 
         {error && <div className="error-message">{error}</div>}
-
+        {activePage === "Home" && (
+  <LandingPage
+    isAuthenticated={true}
+    onGetStarted={() => {
+      setActivePage("Dashboard");
+      setSidebarOpen(false);
+    }}
+  />
+)}
         {activePage === "Dashboard" && (
           <>
             <section className="welcome-section">
