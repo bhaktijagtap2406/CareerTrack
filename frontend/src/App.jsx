@@ -22,6 +22,7 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [activePage, setActivePage] = useState("Dashboard");
 
   const [formData, setFormData] = useState({
     company: "",
@@ -368,8 +369,20 @@ const getNextAction = (application) => {
         </div>
 
         <p className="nav-heading">WORKSPACE</p>
-        <div className="nav-item active">▦ &nbsp; Dashboard</div>
-        <div className="nav-item">▤ &nbsp; Applications</div>
+
+        <button
+          className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
+          onClick={() => setActivePage("Dashboard")}
+        >
+          ▦ &nbsp; Dashboard
+        </button>
+
+        <button
+          className={`nav-item ${activePage === "Applications" ? "active" : ""}`}
+          onClick={() => setActivePage("Applications")}
+        >
+          ▤ &nbsp; Applications
+        </button>
 
         <div className="sidebar-bottom">
           <div className="user-info">
@@ -391,10 +404,11 @@ const getNextAction = (application) => {
         <header className="topbar">
           <div>
             <p className="eyebrow">OVERVIEW</p>
-            <h1>Dashboard</h1>
+            <h1>{activePage}</h1>
           </div>
-          <button
-            className="primary-button add-button"
+          {activePage === "Applications" && (
+  <button
+    className="primary-button add-button"
             onClick={() => {
               setEditingId(null);
               setShowForm(true);
@@ -402,10 +416,13 @@ const getNextAction = (application) => {
           >
             + Add application
           </button>
+          )}
         </header>
 
         {error && <div className="error-message">{error}</div>}
 
+        {activePage === "Dashboard" && (
+  <>
         <section className="welcome-section">
           <div>
             <h2>Your job search, in one place.</h2>
@@ -437,7 +454,7 @@ const getNextAction = (application) => {
               <strong>{stat.value}</strong>
             </article>
           ))}
-                </section>
+        </section>
 
         {/* Interview Conversion Analytics */}
         <section className="analytics-card">
@@ -502,7 +519,10 @@ const getNextAction = (application) => {
             )}
           </div>
         </section>
-
+              </>
+)}
+{activePage === "Applications" && (
+  <>
         <section className="applications-section">
           <div className="section-heading">
             <div>
@@ -712,6 +732,8 @@ const getNextAction = (application) => {
             </div>
           )}
         </section>
+          </>
+)}
       </main>
     </div>
   );
