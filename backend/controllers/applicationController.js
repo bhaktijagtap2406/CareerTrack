@@ -1,8 +1,12 @@
-
 const Application = require("../models/Application");
 
-// @desc Get all applications for logged-in user
-// @route GET /api/applications
+const addDays = (date, days) => {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+};
+
+// GET all applications belonging to logged-in user
 const getApplications = async (req, res) => {
   try {
     const applications = await Application.find({
@@ -22,8 +26,7 @@ const getApplications = async (req, res) => {
   }
 };
 
-// @desc Create an application
-// @route POST /api/applications
+// CREATE application
 const createApplication = async (req, res) => {
   try {
     const {
@@ -49,16 +52,38 @@ const createApplication = async (req, res) => {
       });
     }
 
+    const initialStatus = status || "Applied";
+    const applicationDate = appliedDate
+      ? new Date(appliedDate)
+      : new Date();
+
+    let promptStage = "awaiting_interview";
+    let nextPromptAt = addDays(applicationDate, 3);
+
+    if (initialStatus === "Interview") {
+      promptStage = "awaiting_result";
+      nextPromptAt = interviewDate
+        ? addDays(new Date(interviewDate), 2)
+        : addDays(new Date(), 3);
+    }
+
+    if (["Selected", "Rejected"].includes(initialStatus)) {
+      promptStage = "completed";
+      nextPromptAt = null;
+    }
+
     const application = await Application.create({
       user: req.user.id,
       company,
       role,
-      status,
+      status: initialStatus,
       salary,
-      appliedDate,
+      appliedDate: applicationDate,
       interviewDate,
       followUpDate,
       notes,
+      promptStage,
+      nextPromptAt,
     });
 
     return res.status(201).json({
@@ -81,8 +106,7 @@ const createApplication = async (req, res) => {
   }
 };
 
-// @desc Update an application
-// @route PUT /api/applications/:id
+// UPDATE application
 const updateApplication = async (req, res) => {
   try {
     const allowedFields = [
@@ -93,6 +117,8 @@ const updateApplication = async (req, res) => {
       "appliedDate",
       "interviewDate",
       "followUpDate",
+      "promptStage",
+      "nextPromptAt",
       "notes",
     ];
 
@@ -111,10 +137,29 @@ const updateApplication = async (req, res) => {
       });
     }
 
+    // Keep prompt stage consistent when status is changed manually.
+    if (
+      Object.prototype.hasOwnProperty.call(updates, "status") &&
+      !Object.prototype.hasOwnProperty.call(updates, "promptStage")
+    ) {
+      if (updates.status === "Interview") {
+        updates.promptStage = "awaiting_result";
+        updates.nextPromptAt = updates.interviewDate
+          ? addDays(new Date(updates.interviewDate), 2)
+          : addDays(new Date(), 3);
+      } else if (["Selected", "Rejected"].includes(updates.status)) {
+        updates.promptStage = "completed";
+        updates.nextPromptAt = null;
+      } else if (updates.status === "Applied") {
+        updates.promptStage = "awaiting_interview";
+        updates.nextPromptAt = addDays(new Date(), 3);
+      }
+    }
+
     const application = await Application.findOneAndUpdate(
       { _id: req.params.id, user: req.user.id },
-      updates,
-      { new: true, runValidators: true }
+      { $set: updates },
+      { new: true, runValidators: true },
     );
 
     if (!application) {
@@ -144,8 +189,7 @@ const updateApplication = async (req, res) => {
   }
 };
 
-// @desc Delete an application
-// @route DELETE /api/applications/:id
+// DELETE application
 const deleteApplication = async (req, res) => {
   try {
     const application = await Application.findOneAndDelete({

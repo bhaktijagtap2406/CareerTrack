@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const applicationSchema = new mongoose.Schema(
@@ -49,6 +48,19 @@ const applicationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    promptStage: {
+      type: String,
+      enum: [
+        "awaiting_interview",
+        "awaiting_result",
+        "completed",
+      ],
+      default: "awaiting_interview",
+    },
+    nextPromptAt: {
+      type: Date,
+      default: null,
+    },
     notes: {
       type: String,
       trim: true,
@@ -60,5 +72,6 @@ const applicationSchema = new mongoose.Schema(
 );
 
 applicationSchema.index({ user: 1, createdAt: -1 });
+applicationSchema.index({ user: 1, nextPromptAt: 1 });
 
 module.exports = mongoose.model("Application", applicationSchema);
