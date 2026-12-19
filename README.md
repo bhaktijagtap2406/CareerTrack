@@ -1,21 +1,33 @@
 # CareerTrack – Job Application Tracker
 
-CareerTrack is a MERN-stack application that helps users organize job applications, monitor their progress, and manage interview and follow-up dates.
+CareerTrack is a full-stack MERN application that helps users organize job applications, monitor their progress, and manage interview and follow-up dates through a centralized dashboard.
+
+## Live Demo
+
+- **Frontend:** YOUR-RENDER-FRONTEND-URL
+- **Backend API:** https://careertrack-api-nik3.onrender.com
+- **GitHub Repository:** https://github.com/bhaktijagtap2406/CareerTrack
 
 ## Features
 
-- User registration and login
-- Password hashing using bcrypt
-- JWT-based authentication and protected API routes
-- Create, view, update, and delete job applications
-- Track application statuses: Applied, Interview, Selected, and Rejected
-- Store company, role, salary, application date, interview date, follow-up date, and notes
-- Search applications and filter by status
-- Dashboard statistics and interview conversion estimate
-- Smart Next Actions for interview preparation and follow-up reminders
-- User-specific application access and data isolation
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication and protected API routes.
+- Create, view, update, and delete job applications.
+- Track application statuses: Applied, Interview, Selected, and Rejected.
+- Store company, role, salary, application date, interview date, follow-up date, and notes.
+- Search applications by company or role.
+- Filter applications by status.
+- Dashboard statistics and interview conversion estimate.
+- Smart Next Actions for interview preparation and follow-up reminders.
+- User-specific application access and data isolation.
+- Responsive dashboard interface.
 
-## Tech Stack
+## Screenshots
+
+Screenshots of the application interface are available in the [`docs/screenshots/`](docs/screenshots/) directory.
+
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
@@ -23,6 +35,8 @@ CareerTrack is a MERN-stack application that helps users organize job applicatio
 | Backend | Node.js, Express.js |
 | Database | MongoDB Atlas, Mongoose |
 | Authentication | JSON Web Tokens, bcryptjs |
+| Deployment | Render |
+| Version Control | Git, GitHub |
 
 ## Project Structure
 
@@ -36,10 +50,12 @@ CareerTrack/
 │   ├── routes/
 │   ├── .env.example
 │   └── server.js
-└── frontend/
-    ├── src/
-    ├── package.json
-    └── vite.config.js
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+└── docs/
+    └── screenshots/
 ```
 
 ## Setup Instructions
@@ -48,6 +64,7 @@ CareerTrack/
 
 - Node.js and npm
 - MongoDB Atlas account or an accessible MongoDB connection string
+- Git
 
 ### 1. Clone the repository
 
@@ -65,7 +82,7 @@ npm install
 
 Create a `.env` file inside the `backend` directory using `.env.example` as a reference.
 
-Configure these variables:
+Configure the following environment variables:
 
 ```env
 PORT=5000
@@ -79,19 +96,34 @@ Start the backend:
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`.
+The backend API runs at:
 
-### 3. Start the frontend
+`http://localhost:5000`
 
-Open a second terminal:
+### 3. Configure and start the frontend
+
+Open a second terminal and navigate to the project directory:
 
 ```bash
-cd frontend
+cd CareerTrack/frontend
 npm install
+```
+
+Create a `.env` file inside the `frontend` directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite, usually `http://localhost:5173`.
+Open the local URL displayed by Vite, usually:
+
+`http://localhost:5173`
 
 ## API Routes
 
@@ -99,8 +131,8 @@ Open the local URL displayed by Vite, usually `http://localhost:5173`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Log in |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Log in an existing user |
 
 ### Applications
 
@@ -126,6 +158,7 @@ The following checks were performed manually during development:
 - Search and status filters tested.
 - Follow-up and interview date handling tested.
 - Separate user accounts tested to verify application data isolation.
+- Production frontend and backend integration tested.
 
 **Testing limitation:** These are manual functional checks. Automated backend and end-to-end test suites have not yet been implemented.
 
@@ -133,27 +166,50 @@ The following checks were performed manually during development:
 
 Code0 was used as a development and code-review assistant. Its suggestions were reviewed and independently checked before being accepted.
 
-### 1. Backend configuration review
+### 1. Backend Configuration Review
 
 - **Task:** Review the backend server setup, database configuration, and package dependencies.
 - **Code0 contribution:** Assisted with reviewing the backend structure and configuration.
 - **Independent verification:** Checked the server configuration, ran the backend, and verified the MongoDB connection.
 
-### 2. User model implementation
+### 2. User Model Implementation
 
 - **Task:** Create the Mongoose user model with authentication-related functionality.
 - **Code0 contribution:** Generated a user model implementation. Its direct file-writing attempt was unsuccessful, so the code was integrated manually.
 - **Independent verification:** Checked password hashing, password comparison, and password exclusion from serialized user data. Tested registration and login.
 
-### 3. Backend API and authentication review
+### 3. Backend API and Authentication Review
 
 - **Task:** Review the application controller, application model, application routes, and authentication middleware for potential issues.
 - **Code0 contribution:** Identified areas to inspect, including token parsing, authentication configuration, and validation.
-- **Independent verification:** Reviewed the suggestions against the actual implementation, checked the model validations and duplicate-email handling, made a token-parsing robustness improvement, and ran JavaScript syntax checks.
+- **Independent verification:** Reviewed suggestions against the implementation, checked model validations and duplicate-email handling, made a token-parsing robustness improvement, and ran JavaScript syntax checks.
 
-## Current Limitations and Future Improvements
+## Deployment
+
+CareerTrack is deployed using Render.
+
+- **Frontend:** Render Static Site.
+- **Backend:** Render Web Service.
+- **Database:** MongoDB Atlas.
+- **Environment variables:** Configured through Render's environment settings.
+
+The frontend communicates with the deployed backend through the `VITE_API_URL` environment variable.
+
+## Current Limitations
 
 - Automated backend and end-to-end tests are not yet implemented.
-- The interview conversion figure reflects current application statuses, not historical status transitions.
-- Smart Next Actions are in-app guidance; they do not send external notifications.
-- Deployment and a live demo are not currently provided.
+- The interview conversion estimate reflects current application statuses, not historical status transitions.
+- Smart Next Actions provide in-app guidance and do not send external notifications.
+
+## Future Improvements
+
+- Calendar view for interviews and follow-ups.
+- CSV export of application records.
+- Advanced analytics and visual reports.
+- Notification center for upcoming reminders.
+- Kanban-style application pipeline.
+- Automated backend and end-to-end testing.
+
+## Author
+
+Developed as a full-stack MERN project.
