@@ -45,6 +45,10 @@ const applicationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    followUpDate: {
+      type: Date,
+      default: null,
+    },
     notes: {
       type: String,
       trim: true,

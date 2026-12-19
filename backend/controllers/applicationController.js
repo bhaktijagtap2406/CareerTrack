@@ -33,6 +33,7 @@ const createApplication = async (req, res) => {
       salary,
       appliedDate,
       interviewDate,
+      followUpDate,
       notes,
     } = req.body;
 
@@ -56,6 +57,7 @@ const createApplication = async (req, res) => {
       salary,
       appliedDate,
       interviewDate,
+      followUpDate,
       notes,
     });
 
@@ -90,6 +92,7 @@ const updateApplication = async (req, res) => {
       "salary",
       "appliedDate",
       "interviewDate",
+      "followUpDate",
       "notes",
     ];
 

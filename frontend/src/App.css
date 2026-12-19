@@ -590,3 +590,175 @@ tbody tr:hover {
     padding: 27px 22px;
   }
 }
+
+
+/* Smart Next Action section */
+.smart-actions-section {
+  margin: 0 0 30px;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(25, 35, 60, 0.035);
+}
+
+.smart-actions-section .section-heading p {
+  margin: 6px 0 0;
+  color: #858da0;
+  font-size: 13px;
+}
+
+.smart-badge {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #f0efff;
+  color: #6259e8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.smart-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.smart-action-card {
+  padding: 17px;
+  border: 1px solid #edf0f5;
+  border-left: 4px solid #6259e8;
+  border-radius: 10px;
+  background: #fafaff;
+}
+
+.smart-action-card.urgent {
+  border-left-color: #e05252;
+  background: #fff8f7;
+}
+
+.smart-action-card.warning {
+  border-left-color: #e5a12b;
+  background: #fffbf3;
+}
+
+.smart-action-card.success {
+  border-left-color: #269b69;
+  background: #f5fcf8;
+}
+
+.smart-action-card.neutral {
+  border-left-color: #8992a5;
+}
+
+.smart-action-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #626b7d;
+  font-size: 12px;
+}
+
+.smart-action-card h3 {
+  margin: 15px 0 6px;
+  color: #20283b;
+  font-size: 15px;
+}
+
+.smart-action-card p {
+  margin: 0 0 12px;
+  color: #687286;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.smart-action-card small {
+  color: #858da0;
+}
+
+@media (max-width: 650px) {
+  .smart-actions-section {
+    padding: 17px 12px;
+  }
+
+  .smart-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Interview Conversion Analytics */
+.analytics-card {
+  margin-bottom: 25px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(25, 35, 60, 0.035);
+}
+
+.analytics-label {
+  color: #6259e8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.analytics-card h2 {
+  margin: 10px 0 5px;
+  color: #20283b;
+  font-size: 30px;
+}
+
+.analytics-card p {
+  margin: 0 0 17px;
+  color: #858da0;
+  font-size: 13px;
+}
+
+.analytics-progress {
+  height: 9px;
+  overflow: hidden;
+  background: #eeeefa;
+  border-radius: 20px;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  background: #6259e8;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Separate company name and job role */
+table td strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #263247;
+  font-size: 13px;
+}
+
+table td small {
+  display: block;
+  color: #858da0;
+  font-size: 12px;
+  white-space: normal;
+}
+
+/* Prevent profile email from overflowing the sidebar */
+.user-info > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-info strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.user-info small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -30,6 +30,7 @@ function App() {
     salary: "",
     appliedDate: new Date().toISOString().split("T")[0],
     interviewDate: "",
+    followUpDate: "",
     notes: "",
   });
 
@@ -112,6 +113,7 @@ function App() {
       salary: "",
       appliedDate: new Date().toISOString().split("T")[0],
       interviewDate: "",
+      followUpDate: "",
       notes: "",
     });
     setEditingId(null);
@@ -126,6 +128,7 @@ function App() {
       ...formData,
       salary: formData.salary === "" ? null : Number(formData.salary),
       interviewDate: formData.interviewDate || null,
+      followUpDate: formData.followUpDate || null,
     };
 
     try {
@@ -164,6 +167,9 @@ function App() {
       interviewDate: application.interviewDate
         ? new Date(application.interviewDate).toISOString().split("T")[0]
         : "",
+      followUpDate: application.followUpDate
+        ? application.followUpDate.split("T")[0]
+        : "",
       notes: application.notes || "",
     });
 
@@ -193,11 +199,88 @@ function App() {
 
     return matchesSearch && matchesStatus;
   });
+const getNextAction = (application) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const parseDate = (date) => {
+    if (!date) return null;
+    const [year, month, day] = date.split("T")[0].split("-").map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  const followUp = parseDate(application.followUpDate);
+  const interview = parseDate(application.interviewDate);
+
+  if (application.status === "Selected") {
+    return {
+      title: "Offer received",
+      detail: "Review your offer and next steps.",
+      type: "success",
+    };
+  }
+
+  if (application.status === "Rejected") {
+    return {
+      title: "Move forward",
+      detail: "Focus on your next opportunity.",
+      type: "neutral",
+    };
+  }
+
+  if (application.status === "Interview") {
+    if (interview && interview >= today) {
+      return {
+        title: "Prepare for interview",
+        detail: `Interview scheduled for ${interview.toLocaleDateString()}.`,
+        type: "warning",
+      };
+    }
+
+    if (!interview) {
+      return {
+        title: "Add interview date",
+        detail: "Record your interview schedule.",
+        type: "warning",
+      };
+    }
+  }
+
+  if (followUp && followUp <= today) {
+    return {
+      title: followUp < today ? "Follow-up overdue" : "Follow up today",
+      detail: "Contact the recruiter for an update.",
+      type: "urgent",
+    };
+  }
+
+  if (followUp) {
+    return {
+      title: "Follow-up scheduled",
+      detail: `Follow up on ${followUp.toLocaleDateString()}.`,
+      type: "neutral",
+    };
+  }
+
+  return {
+    title: "Schedule a follow-up",
+    detail: "Set a reminder to check your application status.",
+    type: "warning",
+  };
+};
 
   const countByStatus = (status) =>
     applications.filter((application) => application.status === status).length;
 
-  if (!token) {
+  const progressedApplications =
+    countByStatus("Interview") + countByStatus("Selected");
+
+  const interviewConversionRate =
+    applications.length === 0
+      ? 0
+      : Math.round((progressedApplications / applications.length) * 100);
+
+    if (!token) {
     return (
       <main className="auth-page">
         <section className="auth-card">
@@ -333,9 +416,17 @@ function App() {
 
         <section className="stats-grid">
           {[
-            { label: "Total applications", value: applications.length, icon: "▤" },
+            {
+              label: "Total applications",
+              value: applications.length,
+              icon: "▤",
+            },
             { label: "Applied", value: countByStatus("Applied"), icon: "◷" },
-            { label: "Interviews", value: countByStatus("Interview"), icon: "◉" },
+            {
+              label: "Interviews",
+              value: countByStatus("Interview"),
+              icon: "◉",
+            },
             { label: "Selected", value: countByStatus("Selected"), icon: "✓" },
           ].map((stat) => (
             <article className="stat-card" key={stat.label}>
@@ -346,6 +437,70 @@ function App() {
               <strong>{stat.value}</strong>
             </article>
           ))}
+                </section>
+
+        {/* Interview Conversion Analytics */}
+        <section className="analytics-card">
+          <div>
+            <span className="analytics-label">INTERVIEW CONVERSION</span>
+
+            <h2>{interviewConversionRate}%</h2>
+
+            <p>
+              {progressedApplications} of {applications.length} applications
+              progressed to the interview stage.
+            </p>
+          </div>
+
+          <div className="analytics-progress">
+            <div
+              className="analytics-progress-fill"
+              style={{ width: `${interviewConversionRate}%` }}
+            />
+          </div>
+        </section>
+
+        {/* Smart Next Actions */}
+        <section className="smart-actions-section">
+          <div className="section-heading">
+            <div>
+              <h2>Smart next actions</h2>
+              <p>Stay ahead of every opportunity.</p>
+            </div>
+            <span className="smart-badge">SMART INSIGHTS</span>
+          </div>
+
+          <div className="smart-actions-grid">
+            {applications.length === 0 ? (
+              <p>
+                No applications yet. Add your first opportunity to get started.
+              </p>
+            ) : (
+              applications
+                .filter((application) =>
+                  ["Applied", "Interview"].includes(application.status),
+                )
+                .map((application) => {
+                  const action = getNextAction(application);
+
+                  return (
+                    <article
+                      className={`smart-action-card ${action.type}`}
+                      key={application._id}
+                    >
+                      <div className="smart-action-top">
+                        <strong>{application.company}</strong>
+                        <span>{application.status}</span>
+                      </div>
+
+                      <h3>{action.title}</h3>
+                      <p>{action.detail}</p>
+                      <small>{application.role}</small>
+                    </article>
+                  );
+                })
+            )}
+          </div>
         </section>
 
         <section className="applications-section">
@@ -371,7 +526,7 @@ function App() {
               {["All", "Applied", "Interview", "Selected", "Rejected"].map(
                 (status) => (
                   <option key={status}>{status}</option>
-                )
+                ),
               )}
             </select>
           </div>
@@ -412,7 +567,9 @@ function App() {
                     }
                   >
                     {["Applied", "Interview", "Selected", "Rejected"].map(
-                      (status) => <option key={status}>{status}</option>
+                      (status) => (
+                        <option key={status}>{status}</option>
+                      ),
                     )}
                   </select>
                 </label>
@@ -446,7 +603,20 @@ function App() {
                     type="date"
                     value={formData.interviewDate}
                     onChange={(e) =>
-                      setFormData({ ...formData, interviewDate: e.target.value })
+                      setFormData({
+                        ...formData,
+                        interviewDate: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Follow-up date
+                  <input
+                    type="date"
+                    value={formData.followUpDate}
+                    onChange={(e) =>
+                      setFormData({ ...formData, followUpDate: e.target.value })
                     }
                   />
                 </label>
@@ -464,7 +634,11 @@ function App() {
               </label>
 
               <div className="form-actions">
-                <button type="button" className="secondary-button" onClick={resetForm}>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={resetForm}
+                >
                   Cancel
                 </button>
                 <button className="primary-button" disabled={loading}>
@@ -502,13 +676,17 @@ function App() {
                         <small>{application.role}</small>
                       </td>
                       <td>
-                        <span className={`status ${application.status.toLowerCase()}`}>
+                        <span
+                          className={`status ${application.status.toLowerCase()}`}
+                        >
                           {application.status}
                         </span>
                       </td>
                       <td>
                         {application.appliedDate
-                          ? new Date(application.appliedDate).toLocaleDateString()
+                          ? new Date(
+                              application.appliedDate,
+                            ).toLocaleDateString()
                           : "—"}
                       </td>
                       <td>
