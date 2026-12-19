@@ -4,7 +4,7 @@ CareerTrack is a full-stack MERN application that helps users organize job appli
 
 ## Live Demo
 
-- **Frontend:** YOUR-RENDER-FRONTEND-URL
+- **Frontend:** https://careertrack-8bzr.onrender.com
 - **Backend API:** https://careertrack-api-nik3.onrender.com
 - **GitHub Repository:** https://github.com/bhaktijagtap2406/CareerTrack
 
