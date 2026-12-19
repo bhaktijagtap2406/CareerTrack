@@ -23,7 +23,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [activePage, setActivePage] = useState("Dashboard");
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [formData, setFormData] = useState({
     company: "",
     role: "",
@@ -362,24 +362,48 @@ const getNextAction = (application) => {
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
+  {sidebarOpen && (
+    <button
+      type="button"
+      className="sidebar-overlay"
+      aria-label="Close sidebar"
+      onClick={() => setSidebarOpen(false)}
+    />
+  )}
+
+  <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand">
-          <div className="brand-mark">CT</div>
-          <span>CareerTrack</span>
-        </div>
+  <div className="brand-mark">CT</div>
+  <span>CareerTrack</span>
+
+  <button
+    type="button"
+    className="mobile-sidebar-close"
+    aria-label="Close sidebar"
+    onClick={() => setSidebarOpen(false)}
+  >
+    ×
+  </button>
+</div>
 
         <p className="nav-heading">WORKSPACE</p>
 
         <button
           className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
-          onClick={() => setActivePage("Dashboard")}
+          onClick={() => {
+  setActivePage("Dashboard");
+  setSidebarOpen(false);
+}}
         >
           ▦ &nbsp; Dashboard
         </button>
 
         <button
           className={`nav-item ${activePage === "Applications" ? "active" : ""}`}
-          onClick={() => setActivePage("Applications")}
+          onClick={() => {
+  setActivePage("Applications");
+  setSidebarOpen(false);
+}}
         >
           ▤ &nbsp; Applications
         </button>
@@ -402,338 +426,372 @@ const getNextAction = (application) => {
 
       <main className="main-content">
         <header className="topbar">
+          <button
+            type="button"
+            className="mobile-menu-button"
+            aria-label="Open sidebar"
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(true)}
+          >
+            ☰
+          </button>
           <div>
             <p className="eyebrow">OVERVIEW</p>
             <h1>{activePage}</h1>
           </div>
           {activePage === "Applications" && (
-  <button
-    className="primary-button add-button"
-            onClick={() => {
-              setEditingId(null);
-              setShowForm(true);
-            }}
-          >
-            + Add application
-          </button>
+            <button
+              className="primary-button add-button"
+              onClick={() => {
+                setEditingId(null);
+                setShowForm(true);
+              }}
+            >
+              + Add application
+            </button>
           )}
         </header>
 
         {error && <div className="error-message">{error}</div>}
 
         {activePage === "Dashboard" && (
-  <>
-        <section className="welcome-section">
-          <div>
-            <h2>Your job search, in one place.</h2>
-            <p>Track your progress and stay on top of every opportunity.</p>
-          </div>
-          <span className="welcome-icon">↗</span>
-        </section>
-
-        <section className="stats-grid">
-          {[
-            {
-              label: "Total applications",
-              value: applications.length,
-              icon: "▤",
-            },
-            { label: "Applied", value: countByStatus("Applied"), icon: "◷" },
-            {
-              label: "Interviews",
-              value: countByStatus("Interview"),
-              icon: "◉",
-            },
-            { label: "Selected", value: countByStatus("Selected"), icon: "✓" },
-          ].map((stat) => (
-            <article className="stat-card" key={stat.label}>
-              <div className="stat-top">
-                <span>{stat.label}</span>
-                <span className="stat-icon">{stat.icon}</span>
+          <>
+            <section className="welcome-section">
+              <div>
+                <h2>Your job search, in one place.</h2>
+                <p>Track your progress and stay on top of every opportunity.</p>
               </div>
-              <strong>{stat.value}</strong>
-            </article>
-          ))}
-        </section>
+              <span className="welcome-icon">↗</span>
+            </section>
 
-        {/* Interview Conversion Analytics */}
-        <section className="analytics-card">
-          <div>
-            <span className="analytics-label">INTERVIEW CONVERSION</span>
+            <section className="stats-grid">
+              {[
+                {
+                  label: "Total applications",
+                  value: applications.length,
+                  icon: "▤",
+                },
+                {
+                  label: "Applied",
+                  value: countByStatus("Applied"),
+                  icon: "◷",
+                },
+                {
+                  label: "Interviews",
+                  value: countByStatus("Interview"),
+                  icon: "◉",
+                },
+                {
+                  label: "Selected",
+                  value: countByStatus("Selected"),
+                  icon: "✓",
+                },
+              ].map((stat) => (
+                <article className="stat-card" key={stat.label}>
+                  <div className="stat-top">
+                    <span>{stat.label}</span>
+                    <span className="stat-icon">{stat.icon}</span>
+                  </div>
+                  <strong>{stat.value}</strong>
+                </article>
+              ))}
+            </section>
 
-            <h2>{interviewConversionRate}%</h2>
+            {/* Interview Conversion Analytics */}
+            <section className="analytics-card">
+              <div>
+                <span className="analytics-label">INTERVIEW CONVERSION</span>
 
-            <p>
-              {progressedApplications} of {applications.length} applications
-              progressed to the interview stage.
-            </p>
-          </div>
+                <h2>{interviewConversionRate}%</h2>
 
-          <div className="analytics-progress">
-            <div
-              className="analytics-progress-fill"
-              style={{ width: `${interviewConversionRate}%` }}
-            />
-          </div>
-        </section>
-
-        {/* Smart Next Actions */}
-        <section className="smart-actions-section">
-          <div className="section-heading">
-            <div>
-              <h2>Smart next actions</h2>
-              <p>Stay ahead of every opportunity.</p>
-            </div>
-            <span className="smart-badge">SMART INSIGHTS</span>
-          </div>
-
-          <div className="smart-actions-grid">
-            {applications.length === 0 ? (
-              <p>
-                No applications yet. Add your first opportunity to get started.
-              </p>
-            ) : (
-              applications
-                .filter((application) =>
-                  ["Applied", "Interview"].includes(application.status),
-                )
-                .map((application) => {
-                  const action = getNextAction(application);
-
-                  return (
-                    <article
-                      className={`smart-action-card ${action.type}`}
-                      key={application._id}
-                    >
-                      <div className="smart-action-top">
-                        <strong>{application.company}</strong>
-                        <span>{application.status}</span>
-                      </div>
-
-                      <h3>{action.title}</h3>
-                      <p>{action.detail}</p>
-                      <small>{application.role}</small>
-                    </article>
-                  );
-                })
-            )}
-          </div>
-        </section>
-              </>
-)}
-{activePage === "Applications" && (
-  <>
-        <section className="applications-section">
-          <div className="section-heading">
-            <div>
-              <h2>Job applications</h2>
-              <p>Manage and monitor your opportunities.</p>
-            </div>
-            <span className="result-count">
-              {filteredApplications.length} records
-            </span>
-          </div>
-
-          <div className="toolbar">
-            <input
-              className="search-input"
-              placeholder="Search company or role..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {["All", "Applied", "Interview", "Selected", "Rejected"].map(
-                (status) => (
-                  <option key={status}>{status}</option>
-                ),
-              )}
-            </select>
-          </div>
-
-          {showForm && (
-            <form className="application-form" onSubmit={handleSaveApplication}>
-              <h3>{editingId ? "Edit application" : "Add new application"}</h3>
-
-              <div className="form-grid">
-                <label>
-                  Company *
-                  <input
-                    required
-                    value={formData.company}
-                    onChange={(e) =>
-                      setFormData({ ...formData, company: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label>
-                  Job role *
-                  <input
-                    required
-                    value={formData.role}
-                    onChange={(e) =>
-                      setFormData({ ...formData, role: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label>
-                  Status
-                  <select
-                    value={formData.status}
-                    onChange={(e) =>
-                      setFormData({ ...formData, status: e.target.value })
-                    }
-                  >
-                    {["Applied", "Interview", "Selected", "Rejected"].map(
-                      (status) => (
-                        <option key={status}>{status}</option>
-                      ),
-                    )}
-                  </select>
-                </label>
-
-                <label>
-                  Salary (optional)
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.salary}
-                    onChange={(e) =>
-                      setFormData({ ...formData, salary: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label>
-                  Applied date
-                  <input
-                    type="date"
-                    value={formData.appliedDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, appliedDate: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label>
-                  Interview date
-                  <input
-                    type="date"
-                    value={formData.interviewDate}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        interviewDate: e.target.value,
-                      })
-                    }
-                  />
-                </label>
-                <label>
-                  Follow-up date
-                  <input
-                    type="date"
-                    value={formData.followUpDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, followUpDate: e.target.value })
-                    }
-                  />
-                </label>
+                <p>
+                  {progressedApplications} of {applications.length} applications
+                  progressed to the interview stage.
+                </p>
               </div>
 
-              <label>
-                Notes
-                <textarea
-                  maxLength={1000}
-                  value={formData.notes}
-                  onChange={(e) =>
-                    setFormData({ ...formData, notes: e.target.value })
-                  }
+              <div className="analytics-progress">
+                <div
+                  className="analytics-progress-fill"
+                  style={{ width: `${interviewConversionRate}%` }}
                 />
-              </label>
-
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={resetForm}
-                >
-                  Cancel
-                </button>
-                <button className="primary-button" disabled={loading}>
-                  {loading ? "Saving..." : "Save application"}
-                </button>
               </div>
-            </form>
-          )}
+            </section>
 
-          {loading && applications.length === 0 ? (
-            <p className="empty-state">Loading applications...</p>
-          ) : filteredApplications.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-icon">▤</div>
-              <h3>No applications found</h3>
-              <p>Add an application or change your search filters.</p>
-            </div>
-          ) : (
-            <div className="table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th>COMPANY / ROLE</th>
-                    <th>STATUS</th>
-                    <th>APPLIED DATE</th>
-                    <th>SALARY</th>
-                    <th>ACTIONS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredApplications.map((application) => (
-                    <tr key={application._id}>
-                      <td>
-                        <strong>{application.company}</strong>
-                        <small>{application.role}</small>
-                      </td>
-                      <td>
-                        <span
-                          className={`status ${application.status.toLowerCase()}`}
+            {/* Smart Next Actions */}
+            <section className="smart-actions-section">
+              <div className="section-heading">
+                <div>
+                  <h2>Smart next actions</h2>
+                  <p>Stay ahead of every opportunity.</p>
+                </div>
+                <span className="smart-badge">SMART INSIGHTS</span>
+              </div>
+
+              <div className="smart-actions-grid">
+                {applications.length === 0 ? (
+                  <p>
+                    No applications yet. Add your first opportunity to get
+                    started.
+                  </p>
+                ) : (
+                  applications
+                    .filter((application) =>
+                      ["Applied", "Interview"].includes(application.status),
+                    )
+                    .map((application) => {
+                      const action = getNextAction(application);
+
+                      return (
+                        <article
+                          className={`smart-action-card ${action.type}`}
+                          key={application._id}
                         >
-                          {application.status}
-                        </span>
-                      </td>
-                      <td>
-                        {application.appliedDate
-                          ? new Date(
-                              application.appliedDate,
-                            ).toLocaleDateString()
-                          : "—"}
-                      </td>
-                      <td>
-                        {application.salary != null
-                          ? Number(application.salary).toLocaleString()
-                          : "—"}
-                      </td>
-                      <td className="actions">
-                        <button onClick={() => editApplication(application)}>
-                          Edit
-                        </button>
-                        <button
-                          className="delete-action"
-                          onClick={() => deleteApplication(application._id)}
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                          <div className="smart-action-top">
+                            <strong>{application.company}</strong>
+                            <span>{application.status}</span>
+                          </div>
+
+                          <h3>{action.title}</h3>
+                          <p>{action.detail}</p>
+                          <small>{application.role}</small>
+                        </article>
+                      );
+                    })
+                )}
+              </div>
+            </section>
           </>
-)}
+        )}
+        {activePage === "Applications" && (
+          <>
+            <section className="applications-section">
+              <div className="section-heading">
+                <div>
+                  <h2>Job applications</h2>
+                  <p>Manage and monitor your opportunities.</p>
+                </div>
+                <span className="result-count">
+                  {filteredApplications.length} records
+                </span>
+              </div>
+
+              <div className="toolbar">
+                <input
+                  className="search-input"
+                  placeholder="Search company or role..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+
+                <select
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
+                  {["All", "Applied", "Interview", "Selected", "Rejected"].map(
+                    (status) => (
+                      <option key={status}>{status}</option>
+                    ),
+                  )}
+                </select>
+              </div>
+
+              {showForm && (
+                <form
+                  className="application-form"
+                  onSubmit={handleSaveApplication}
+                >
+                  <h3>
+                    {editingId ? "Edit application" : "Add new application"}
+                  </h3>
+
+                  <div className="form-grid">
+                    <label>
+                      Company *
+                      <input
+                        required
+                        value={formData.company}
+                        onChange={(e) =>
+                          setFormData({ ...formData, company: e.target.value })
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Job role *
+                      <input
+                        required
+                        value={formData.role}
+                        onChange={(e) =>
+                          setFormData({ ...formData, role: e.target.value })
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Status
+                      <select
+                        value={formData.status}
+                        onChange={(e) =>
+                          setFormData({ ...formData, status: e.target.value })
+                        }
+                      >
+                        {["Applied", "Interview", "Selected", "Rejected"].map(
+                          (status) => (
+                            <option key={status}>{status}</option>
+                          ),
+                        )}
+                      </select>
+                    </label>
+
+                    <label>
+                      Salary (optional)
+                      <input
+                        type="number"
+                        min="0"
+                        value={formData.salary}
+                        onChange={(e) =>
+                          setFormData({ ...formData, salary: e.target.value })
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Applied date
+                      <input
+                        type="date"
+                        value={formData.appliedDate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            appliedDate: e.target.value,
+                          })
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Interview date
+                      <input
+                        type="date"
+                        value={formData.interviewDate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            interviewDate: e.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Follow-up date
+                      <input
+                        type="date"
+                        value={formData.followUpDate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            followUpDate: e.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <label>
+                    Notes
+                    <textarea
+                      maxLength={1000}
+                      value={formData.notes}
+                      onChange={(e) =>
+                        setFormData({ ...formData, notes: e.target.value })
+                      }
+                    />
+                  </label>
+
+                  <div className="form-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={resetForm}
+                    >
+                      Cancel
+                    </button>
+                    <button className="primary-button" disabled={loading}>
+                      {loading ? "Saving..." : "Save application"}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {loading && applications.length === 0 ? (
+                <p className="empty-state">Loading applications...</p>
+              ) : filteredApplications.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon">▤</div>
+                  <h3>No applications found</h3>
+                  <p>Add an application or change your search filters.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>COMPANY / ROLE</th>
+                        <th>STATUS</th>
+                        <th>APPLIED DATE</th>
+                        <th>SALARY</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredApplications.map((application) => (
+                        <tr key={application._id}>
+                          <td>
+                            <strong>{application.company}</strong>
+                            <small>{application.role}</small>
+                          </td>
+                          <td>
+                            <span
+                              className={`status ${application.status.toLowerCase()}`}
+                            >
+                              {application.status}
+                            </span>
+                          </td>
+                          <td>
+                            {application.appliedDate
+                              ? new Date(
+                                  application.appliedDate,
+                                ).toLocaleDateString()
+                              : "—"}
+                          </td>
+                          <td>
+                            {application.salary != null
+                              ? Number(application.salary).toLocaleString()
+                              : "—"}
+                          </td>
+                          <td className="actions">
+                            <button
+                              onClick={() => editApplication(application)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="delete-action"
+                              onClick={() => deleteApplication(application._id)}
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
     </div>
   );
